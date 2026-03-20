@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinemática Inversa · Valeria Pantoja</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090e;--bg2:#0f1118;--bg3:#161920;--bg4:#1d2028;
+  --border:#222530;--border2:#2a2f3c;
+  --text:#ccd4e2;--text2:#5c6b80;--text3:#333d50;
+  --accent:#4d8aff;--green:#28cc6a;--amber:#f0a030;--red:#e04444;
+  --purple:#9966ff;--cyan:#22cce2;--kuka:#ff5500;--puma:#00bcd4;--rr:#8855ff;
+  --mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── TOPBAR ── */
+.topbar{height:48px;display:flex;align-items:center;padding:0 1rem;gap:.6rem;flex-shrink:0;
+  background:var(--bg2);border-bottom:1px solid var(--border);}
+.logo{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--text2);}
+.logo b{color:var(--accent);}
+.nav{display:flex;gap:1px;margin-left:.8rem;}
+.ntab{padding:5px 13px;font-size:11px;font-weight:600;letter-spacing:.05em;
+  border:none;border-bottom:2px solid transparent;background:none;
+  color:var(--text3);cursor:pointer;font-family:var(--sans);transition:all .15s;}
+.ntab:hover{color:var(--text2);}
+.ntab.active{color:var(--text);border-bottom-color:var(--accent);}
+.author{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--text3);
+  border:1px solid var(--border);border-radius:20px;padding:3px 12px;
+  background:var(--bg3);}
+.author span{color:var(--accent);}
+.rbtns{display:flex;gap:3px;margin-left:.6rem;}
+.rbt{padding:4px 11px;font-size:11px;font-weight:600;letter-spacing:.04em;
+  border:1px solid var(--border2);border-radius:5px;background:none;
+  color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all .15s;}
+.rbt.k.active{background:var(--kuka);border-color:var(--kuka);color:#fff;}
+.rbt.p.active{background:var(--puma);border-color:var(--puma);color:#fff;}
+.rbt.r.active{background:var(--rr);border-color:var(--rr);color:#fff;}
+
+/* ── LAYOUT ── */
+.main{flex:1;display:flex;overflow:hidden;}
+.left{width:255px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+  overflow-y:auto;display:flex;flex-direction:column;}
+.sec{padding:.8rem;border-bottom:1px solid var(--border);}
+.sec-t{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--text3);
+  text-transform:uppercase;margin-bottom:8px;font-family:var(--mono);}
+.center{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.page{flex:1;display:none;overflow:hidden;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ── SLIDERS ── */
+.jslot{margin-bottom:9px;}
+.jslot:last-child{margin-bottom:0;}
+.jhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.jlbl{font-size:11px;font-weight:600;color:var(--text);}
+.jsub{font-size:9px;color:var(--text3);margin-left:4px;}
+.jval{font-size:11px;font-weight:700;font-family:var(--mono);background:var(--bg3);
+  border:1px solid var(--border);border-radius:4px;padding:2px 7px;min-width:50px;text-align:right;}
+.jval.k{color:var(--kuka);}.jval.p{color:var(--puma);}.jval.r{color:var(--rr);}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:var(--bg4);
+  border-radius:2px;outline:none;cursor:pointer;margin:2px 0 0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;
+  border-radius:50%;background:var(--accent);border:2px solid var(--bg);cursor:pointer;}
+input[type=range].k::-webkit-slider-thumb{background:var(--kuka);}
+input[type=range].p::-webkit-slider-thumb{background:var(--puma);}
+input[type=range].r::-webkit-slider-thumb{background:var(--rr);}
+.jlims{display:flex;justify-content:space-between;font-size:8px;color:var(--text3);font-family:var(--mono);margin-top:1px;}
+
+/* ── INFO ── */
+.irow{display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);margin-bottom:3px;}
+.ik{color:var(--text3);}.iv{color:var(--text);font-weight:600;}
+.iv.g{color:var(--green);}.iv.w{color:var(--amber);}.iv.e{color:var(--red);}
+
+/* ── IK INPUTS ── */
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:5px;}
+.fld label{font-size:9px;font-weight:600;letter-spacing:.06em;color:var(--text3);
+  font-family:var(--mono);display:block;margin-bottom:2px;}
+.fld input{background:var(--bg3);border:1px solid var(--border);border-radius:5px;
+  padding:6px 7px;font-size:11px;color:var(--text);font-family:var(--mono);
+  outline:none;width:100%;transition:border-color .15s;}
+.fld input:focus{border-color:var(--accent);}
+.sbtn{width:100%;padding:8px;background:var(--accent);border:none;border-radius:6px;
+  color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);
+  transition:opacity .15s;margin-top:5px;}
+.sbtn:hover{opacity:.85;}
+.ikmsg{margin-top:6px;padding:7px 9px;border-radius:5px;font-family:var(--mono);
+  font-size:10px;line-height:1.7;border-left:2px solid var(--border);
+  background:var(--bg3);color:var(--text3);white-space:pre;min-height:24px;}
+.ikmsg.ok{border-color:var(--green);color:var(--green);}
+.ikmsg.err{border-color:var(--red);color:var(--red);}
+.cfgrow{display:flex;gap:3px;margin-bottom:5px;}
+.cfgb{flex:1;padding:5px;font-size:10px;font-weight:600;border:1px solid var(--border2);
+  border-radius:5px;background:none;color:var(--text3);cursor:pointer;font-family:var(--mono);transition:all .15s;}
+.cfgb.active{background:var(--bg4);color:var(--text);}
+
+/* ── DH TABLE ── */
+.dht{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10px;}
+.dht th{color:var(--text3);font-weight:600;padding:3px 4px;border-bottom:1px solid var(--border);text-align:center;}
+.dht td{padding:3px 4px;border-bottom:1px solid var(--border);color:var(--text2);text-align:center;}
+.dht tr:last-child td{border-bottom:none;}
+.dht td.v{color:var(--amber);font-weight:700;}.dht td.f{color:var(--accent);}
+
+/* ── CANVAS ── */
+.canvas-area{flex:1;position:relative;overflow:hidden;background:var(--bg);}
+#cv{display:block;position:absolute;top:0;left:0;}
+.canvas-bar{padding:5px 12px;border-top:1px solid var(--border);background:var(--bg2);
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;flex-shrink:0;}
+.cleg{display:flex;align-items:center;gap:4px;font-size:9px;font-family:var(--mono);color:var(--text3);}
+.ll{width:14px;height:2px;flex-shrink:0;border-radius:1px;}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.hint{margin-left:auto;font-size:9px;font-family:var(--mono);color:var(--text3);}
+
+/* ── MATRIX PAGE ── */
+.mpage{flex:1;overflow-y:auto;padding:1.2rem 1.5rem 3rem;}
+.mpage-inner{max-width:880px;margin:0 auto;}
+.mcard{background:var(--bg2);border:1px solid var(--border);border-radius:9px;margin-bottom:9px;overflow:hidden;}
+.mhd{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;
+  user-select:none;background:var(--bg2);transition:background .15s;}
+.mhd:hover{background:var(--bg3);}
+.mcard.open>.mhd{background:var(--bg3);}
+.mnum{font-size:9px;font-weight:700;font-family:var(--mono);color:var(--text3);
+  border:1px solid var(--border2);border-radius:3px;padding:1px 6px;flex-shrink:0;}
+.mtit{font-size:12px;font-weight:600;flex:1;}
+.marr{font-size:9px;color:var(--text3);transition:transform .2s;}
+.mcard.open>.mhd>.marr{transform:rotate(90deg);}
+.mbd{display:none;padding:12px 14px;background:var(--bg);}
+.mcard.open>.mbd{display:block;}
+.fl{background:var(--bg2);border:1px solid var(--border);border-radius:7px;
+  padding:9px 11px;font-family:var(--mono);font-size:11px;line-height:1.95;
+  color:var(--text2);margin:7px 0;overflow-x:auto;white-space:pre;}
+.fl .h1{color:var(--accent);font-weight:700;}
+.fl .h2{color:var(--amber);font-weight:700;}
+.fl .h3{color:var(--green);font-weight:700;}
+.fl .h4{color:var(--purple);font-weight:700;}
+.fl .hr{color:var(--red);font-weight:700;}
+.fl .hi{background:rgba(240,160,48,.15);border-radius:3px;padding:0 3px;color:var(--amber);font-weight:700;}
+.sn{font-size:11px;color:var(--text2);line-height:1.6;font-family:var(--mono);margin:5px 0;}
+.sn b{color:var(--text);font-weight:600;}
+.mxw{overflow-x:auto;margin:7px 0;}
+.mx{display:inline-grid;position:relative;font-family:var(--mono);font-size:11px;gap:0;padding:4px 12px;}
+.mx::before,.mx::after{content:'';position:absolute;top:0;bottom:0;width:6px;border:1.5px solid var(--border2);}
+.mx::before{left:0;border-right:none;border-radius:3px 0 0 3px;}
+.mx::after{right:0;border-left:none;border-radius:0 3px 3px 0;}
+.mc{padding:3px 8px;text-align:right;white-space:nowrap;color:var(--text2);}
+.mc.v{color:var(--accent);}.mc.c{color:var(--amber);}.mc.p{color:var(--cyan);}
+.mc.z{color:var(--text3);}.mc.o{color:var(--green);}.mc.n{color:var(--purple);}
+.mc.hi{color:var(--amber);font-weight:700;background:rgba(240,160,48,.12);border-radius:3px;}
+.nbox{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:9px 11px;margin:7px 0;}
+.nbt{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--text3);font-family:var(--mono);margin-bottom:7px;}
+.sw{display:none;padding:7px 9px;margin:6px 0;background:rgba(224,68,68,.07);
+  border:1px solid rgba(224,68,68,.25);border-radius:6px;font-size:10px;font-family:var(--mono);color:var(--red);line-height:1.5;}
+.sw.show{display:block;}
+.eqt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10.5px;margin:7px 0;}
+.eqt th{color:var(--text3);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--border);font-size:9px;letter-spacing:.06em;}
+.eqt td{padding:4px 8px;border-bottom:1px solid var(--border);color:var(--text2);}
+.eqt tr:last-child td{border-bottom:none;}
+.eqt tr.key td{background:rgba(240,160,48,.07);}
+.eqt tr.key td:first-child{color:var(--amber);font-weight:700;}
+.eqt .kv{color:var(--green);font-weight:700;}
+.rbox{background:rgba(77,138,255,.07);border:1px solid rgba(77,138,255,.25);border-radius:7px;
+  padding:10px 12px;margin:8px 0;font-family:var(--mono);font-size:12px;line-height:2;}
+.rbox .big{font-size:14px;color:var(--accent);font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo"><b>IK</b>·Robots</div>
+  <div style="font-size:10px;font-family:var(--mono);color:var(--text3);margin-left:4px;">by <span style="color:var(--accent);font-weight:700;">Valeria Pantoja</span></div>
+  <nav class="nav">
+    <button class="ntab active" id="nt-sim"   onclick="showTab('sim')">Simulador 3D</button>
+    <button class="ntab"        id="nt-mat"   onclick="showTab('mat')">Matrices D-H</button>
+    <button class="ntab"        id="nt-ik"    onclick="showTab('ik')">Cinemática Inversa</button>
+    <button class="ntab"        id="nt-teo"   onclick="showTab('teo')">Teoría</button>
+  </nav>
+  <div class="rbtns">
+    <button class="rbt k active" id="rb-kuka" onclick="switchR('kuka')">⚙ KUKA KR5</button>
+    <button class="rbt p"        id="rb-puma" onclick="switchR('puma')">⚙ PUMA 560</button>
+    <button class="rbt r"        id="rb-rr"   onclick="switchR('rr')">△ RR Planar</button>
+  </div>
+</header>
+
+<div class="main">
+<!-- ── LEFT ── -->
+<aside class="left">
+  <div class="sec"><div class="sec-t">Juntas</div><div id="jsliders"></div></div>
+  <div class="sec">
+    <div class="sec-t">TCP actual</div>
+    <div class="irow"><span class="ik">X</span><span class="iv" id="st-x">—</span></div>
+    <div class="irow"><span class="ik">Y</span><span class="iv" id="st-y">—</span></div>
+    <div class="irow"><span class="ik">Z</span><span class="iv" id="st-z">—</span></div>
+    <div class="irow"><span class="ik">|r|</span><span class="iv" id="st-r">—</span></div>
+  </div>
+  <div class="sec">
+    <div class="sec-t">Cinemática Inversa</div>
+    <div class="g3">
+      <div class="fld"><label>X mm</label><input type="number" id="ik-x" value="500" step="10"></div>
+      <div class="fld"><label>Y mm</label><input type="number" id="ik-y" value="0"   step="10"></div>
+      <div class="fld"><label>Z mm</label><input type="number" id="ik-z" value="500" step="10"></div>
+    </div>
+    <div class="cfgrow">
+      <button class="cfgb active" id="cfg-up" onclick="setCfg('up')">Codo arriba</button>
+      <button class="cfgb"        id="cfg-dn" onclick="setCfg('down')">Codo abajo</button>
+    </div>
+    <button class="sbtn" onclick="doIK()">Resolver IK →</button>
+    <div class="ikmsg" id="ikmsg">Introduce coordenadas y pulsa Resolver</div>
+  </div>
+  <div class="sec">
+    <div class="sec-t">Tabla D-H</div>
+    <table class="dht"><thead><tr><th>i</th><th>θ°</th><th>d mm</th><th>a mm</th><th>α°</th></tr></thead>
+    <tbody id="dh-body"></tbody></table>
+  </div>
+</aside>
+
+<!-- ── CENTER ── -->
+<div class="center">
+
+  <!-- SIMULADOR -->
+  <div class="page active" id="page-sim">
+    <div class="canvas-area" id="ca">
+      <canvas id="cv"></canvas>
+    </div>
+    <div class="canvas-bar">
+      <div class="cleg"><div class="ll" style="background:#ff4444"></div>X</div>
+      <div class="cleg"><div class="ll" style="background:#44ee44"></div>Y</div>
+      <div class="cleg"><div class="ll" style="background:#4488ff"></div>Z</div>
+      <div class="cleg"><div class="ld" style="background:var(--green)"></div>TCP</div>
+      <div class="cleg"><div class="ld" style="background:var(--amber)"></div>Wrist Center</div>
+      <div class="cleg"><div class="ld" style="background:var(--purple)"></div>Objetivo IK</div>
+      <div class="hint">Arrastra: rotar · Rueda: zoom</div>
+    </div>
+  </div>
+
+  <!-- MATRICES -->
+  <div class="page" id="page-mat">
+    <div class="mpage"><div class="mpage-inner">
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">00</span><span class="mtit">Notación — C₁S₁ y la matriz T objetivo</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  <span class="h1">Cᵢ</span>=cos(qᵢ)   <span class="h1">Sᵢ</span>=sin(qᵢ)   C₁₂=cos(q₁+q₂)   S₁₂=sin(q₁+q₂)
+
+  T = <span class="h1">[n  o  a  p]</span> = ⎡ nₓ oₓ aₓ <span class="h2">pₓ</span> ⎤
+                         ⎢ nᵧ oᵧ aᵧ <span class="h2">pᵧ</span> ⎥    ← orientación + posición
+                         ⎢ nz oz az <span class="h2">pz</span> ⎥
+                         ⎣  0  0  0  1  ⎦</div>
+          <div class="nbox"><div class="nbt">T OBJETIVO — actualizada al resolver IK</div>
+            <div class="mxw"><div class="mx" id="mx00" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">01</span><span class="mtit">⁰A₁ — cintura: θ=q₁, d=d₁, a=0, α=−90°</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <p class="sn">α₁=−90° → cos(−90°)=<b>0</b>, sin(−90°)=<b>−1</b></p>
+          <div class="mxw"><div class="mx" style="grid-template-columns:repeat(4,auto)">
+            <span class="mc v">C₁</span><span class="mc z">0</span><span class="mc n">−S₁</span><span class="mc z">0</span>
+            <span class="mc v">S₁</span><span class="mc z">0</span><span class="mc v">C₁</span><span class="mc z">0</span>
+            <span class="mc z">0</span><span class="mc n">−1</span><span class="mc z">0</span><span class="mc c">d₁</span>
+            <span class="mc z">0</span><span class="mc z">0</span><span class="mc z">0</span><span class="mc o">1</span>
+          </div></div>
+          <div class="nbox"><div class="nbt">⁰A₁ NUMÉRICA (q₁=<span id="l-q1">—</span>)</div>
+            <div class="mxw"><div class="mx" id="mxA1" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">02</span><span class="mtit">¹A₂ — hombro: θ=q₂, a=a₂, α=0°</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <p class="sn">α₂=0° → cos(0°)=<b>1</b>, sin(0°)=<b>0</b></p>
+          <div class="mxw"><div class="mx" style="grid-template-columns:repeat(4,auto)">
+            <span class="mc v">C₂</span><span class="mc n">−S₂</span><span class="mc z">0</span><span class="mc v">a₂C₂</span>
+            <span class="mc v">S₂</span><span class="mc v">C₂</span><span class="mc z">0</span><span class="mc v">a₂S₂</span>
+            <span class="mc z">0</span><span class="mc z">0</span><span class="mc o">1</span><span class="mc c">d₂</span>
+            <span class="mc z">0</span><span class="mc z">0</span><span class="mc z">0</span><span class="mc o">1</span>
+          </div></div>
+          <div class="nbox"><div class="nbt">¹A₂ NUMÉRICA (q₂=<span id="l-q2">—</span>)</div>
+            <div class="mxw"><div class="mx" id="mxA2" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">03</span><span class="mtit">²A₃ — codo: θ=q₃, a=a₃, α=+90°</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="mxw"><div class="mx" style="grid-template-columns:repeat(4,auto)">
+            <span class="mc v">C₃</span><span class="mc z">0</span><span class="mc v">S₃</span><span class="mc v">a₃C₃</span>
+            <span class="mc v">S₃</span><span class="mc z">0</span><span class="mc n">−C₃</span><span class="mc v">a₃S₃</span>
+            <span class="mc z">0</span><span class="mc o">1</span><span class="mc z">0</span><span class="mc c">d₃</span>
+            <span class="mc z">0</span><span class="mc z">0</span><span class="mc z">0</span><span class="mc o">1</span>
+          </div></div>
+          <div class="nbox"><div class="nbt">²A₃ NUMÉRICA (q₃=<span id="l-q3">—</span>)</div>
+            <div class="mxw"><div class="mx" id="mxA3" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">04</span><span class="mtit">Truco IK: (⁰A₁)⁻¹·T = ¹A₂·²A₃ — aislar q₁</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  T = ⁰A₁·¹A₂·²A₃  →  <span class="h1">(⁰A₁)⁻¹·T = ¹A₂·²A₃</span>
+
+  (⁰A₁)⁻¹ = ⎡  <span class="h1">C₁   S₁</span>   0  |  0  ⎤   ← transpuesta de la rotación
+              ⎢   0    0  −1  | <span class="h2">d₁</span>  ⎥   ← −Rᵀp en col. 4
+              ⎢ <span class="h1">−S₁   C₁</span>   0  |  0  ⎥
+              ⎣   0    0   0  |  1  ⎦
+
+  Elemento (3,4) del lado derecho = 0:
+  <span class="hi">  S₁·pₓ − C₁·pᵧ = 0  →  tan(q₁) = pᵧ/pₓ  </span>
+  <span class="h3">  q₁ = atan2(pᵧ, pₓ)</span></div>
+          <div class="nbox"><div class="nbt">(⁰A₁)⁻¹ NUMÉRICA</div>
+            <div class="mxw"><div class="mx" id="mxA1i" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+          <div class="nbox"><div class="nbt">(⁰A₁)⁻¹ · T — sistema de 12 ecuaciones</div>
+            <div class="mxw"><div class="mx" id="mxLHS" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">05</span><span class="mtit">Las 12 ecuaciones — elemento (3,4) clave para q₁</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <table class="eqt"><thead>
+            <tr><th>Elemento</th><th>LHS = (⁰A₁)⁻¹·T</th><th>RHS = ¹A₂·²A₃</th><th></th></tr>
+          </thead><tbody id="eqtb"></tbody></table>
+          <div class="rbox">
+            <span class="big">q₁ = atan2(pᵧ, pₓ)</span><br>
+            pₓ=<span id="eq-px">—</span>  pᵧ=<span id="eq-py">—</span><br>
+            <span class="big">q₁ = <span id="eq-q1">—</span></span>
+          </div>
+          <div class="sw" id="sw1">⚠ pₓ≈0 y pᵧ≈0 → singularidad de hombro (q₁ indeterminado)</div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">06</span><span class="mtit">q₂ y q₃ — ley de cosenos + Wrist Center</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  WC = P − d₆·<span class="h1">a</span>   (<span class="h1">a</span> = col 3 de R_deseada)
+  wcₓ=<span id="f-wcx">—</span>  wcᵧ=<span id="f-wcy">—</span>  wcz=<span id="f-wcz">—</span>
+
+  r  = √(wcₓ²+wcᵧ²) = <span id="f-r">—</span>    s = wcz−d₁ = <span id="f-s">—</span>
+  L₁ = a₂ = <span id="f-L1">—</span>    L₂ = √(d₄²+a₃²) = <span id="f-L2">—</span>
+
+  D  = (r²+s²−L₁²−L₂²)/(2L₁L₂) = <span id="f-D" class="h2">—</span>  = cos(q₃)
+
+  <span class="h3">q₃</span> = atan2(±√(1−D²), D) = <span id="f-q3">—</span>
+  <span class="h3">q₂</span> = atan2(s,r) − atan2(L₂S₃,L₁+L₂C₃) = <span id="f-q2">—</span></div>
+          <div class="sw" id="sw2">⚠ |D|&gt;1 — TCP fuera del espacio de trabajo</div>
+        </div>
+      </div>
+
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">07</span><span class="mtit">q₄ q₅ q₆ — muñeca esférica, Euler ZYZ de R₃₆</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  R₃₆ = R₀₃ᵀ · R_deseada
+
+  <span class="h1">q₅</span> = atan2(√(R[0,2]²+R[1,2]²), R[2,2])  = <span id="f-q5">—</span>
+  <span class="h2">q₄</span> = atan2(R[1,2]/S₅, R[0,2]/S₅)         = <span id="f-q4">—</span>
+  <span class="h4">q₆</span> = atan2(R[2,1]/S₅, −R[2,0]/S₅)        = <span id="f-q6">—</span></div>
+          <div class="sw" id="sw5">⚠ q₅≈0° — singularidad de muñeca</div>
+          <div class="nbox"><div class="nbt">R₃₆ NUMÉRICA</div>
+            <div class="mxw"><div class="mx" id="mxR36" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+          <div class="nbox"><div class="nbt">T₀₆ FK vs T objetivo — error posición: <span id="f-ep" style="color:var(--green)">—</span></div>
+            <div class="mxw"><div class="mx" id="mxT06" style="grid-template-columns:repeat(4,auto)"></div></div></div>
+        </div>
+      </div>
+
+    </div></div>
+  </div><!-- /page-mat -->
+
+  <!-- IK PAGE -->
+  <div class="page" id="page-ik">
+    <div class="mpage"><div class="mpage-inner">
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">RES</span><span class="mtit">Solución IK completa — ángulos articulares</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl" id="ik-full">Resuelve desde el panel izquierdo</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- TEORIA -->
+  <div class="page" id="page-teo">
+    <div class="mpage"><div class="mpage-inner">
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">DH</span><span class="mtit">Parámetros Denavit-Hartenberg</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  θᵢ → rotación alrededor de Zᵢ₋₁    (VARIABLE en rotativa)
+  dᵢ → desplazamiento a lo largo Zᵢ₋₁  (variable en prismática)
+  aᵢ → longitud eslabón (dist. entre Zᵢ₋₁ y Zᵢ en X)   (constante)
+  αᵢ → twist: ángulo entre Zᵢ₋₁ y Zᵢ medido en X       (constante)
+
+  Tᵢ = Rot(Z,θ)·Trans(Z,d)·Trans(X,a)·Rot(X,α)</div>
+        </div>
+      </div>
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">MET</span><span class="mtit">Método analítico — A⁻¹ progresivo</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  T = ⁰A₁·¹A₂·...·ⁿ⁻¹Aₙ
+
+  (⁰A₁)⁻¹·T = ¹A₂·...     → ecuaciones solo en q₁
+  (¹A₂)⁻¹·(⁰A₁)⁻¹·T = ²A₃·... → ecuaciones en q₂
+  ...
+
+  A⁻¹ = [ Rᵀ | −Rᵀp ]   (la inversa es la transpuesta)
+         [  0 |   1  ]</div>
+        </div>
+      </div>
+      <div class="mcard open">
+        <div class="mhd" onclick="this.parentElement.classList.toggle('open')">
+          <span class="mnum">SING</span><span class="mtit">Singularidades</span><span class="marr">▶</span>
+        </div>
+        <div class="mbd">
+          <div class="fl">  <span class="hr">Hombro:</span>  pₓ≈0, pᵧ≈0  →  q₁ = atan2(0,0) indefinido
+
+  <span class="hr">Codo:</span>    |D|→1  →  solo una postura posible
+
+  <span class="hr">Muñeca:</span>  q₅≈0°  →  ejes 4 y 6 colineales, q₄+q₆ indeterminado</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- /center -->
+</div><!-- /main -->
+
+<script>
+// ════════ MATH ════════
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const sin=a=>Math.sin(a),cos=a=>Math.cos(a),atan2=(y,x)=>Math.atan2(y,x),sqrt=Math.sqrt,abs=Math.abs;
+function eye4(){return[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];}
+function mul44(A,B){const C=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)C[i][j]+=A[i][k]*B[k][j];return C;}
+function mul33(A,B){const C=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)C[i][j]+=A[i][k]*B[k][j];return C;}
+function inv4(M){const R=[[M[0][0],M[1][0],M[2][0]],[M[0][1],M[1][1],M[2][1]],[M[0][2],M[1][2],M[2][2]]];const p=[M[0][3],M[1][3],M[2][3]];const t=[-(R[0][0]*p[0]+R[0][1]*p[1]+R[0][2]*p[2]),-(R[1][0]*p[0]+R[1][1]*p[1]+R[1][2]*p[2]),-(R[2][0]*p[0]+R[2][1]*p[1]+R[2][2]*p[2])];return[[R[0][0],R[0][1],R[0][2],t[0]],[R[1][0],R[1][1],R[1][2],t[1]],[R[2][0],R[2][1],R[2][2],t[2]],[0,0,0,1]];}
+function T3(M){return[[M[0][0],M[1][0],M[2][0]],[M[0][1],M[1][1],M[2][1]],[M[0][2],M[1][2],M[2][2]]];}
+function dhM(th,d,a,al){const ct=cos(th),st=sin(th),ca=cos(al),sa=sin(al);return[[ct,-st*ca,st*sa,a*ct],[st,ct*ca,-ct*sa,a*st],[0,sa,ca,d],[0,0,0,1]];}
+function rpyT(rx,ry,rz,px,py,pz){const cx=cos(rx),sx=sin(rx),cy=cos(ry),sy=sin(ry),cz=cos(rz),sz=sin(rz);return[[cy*cz,cz*sx*sy-cx*sz,cx*cz*sy+sx*sz,px],[cy*sz,cx*cz+sx*sy*sz,cx*sy*sz-cz*sx,py],[-sy,cy*sx,cx*cy,pz],[0,0,0,1]];}
+
+// ════════ ROBOTS ════════
+const ROBOTS={
+  kuka:{scale:0.30,
+    name:'KUKA KR5 R1400',color:'#ff5500',
+    joints:['A1 Base','A2 Hombro','A3 Codo','A4 Antebrazo','A5 Muñeca1','A6 Muñeca2'],
+    midH:500,
+    dh:[{d:400,a:0,al:-90},{d:0,a:350,al:0},{d:0,a:40,al:90},{d:400,a:0,al:-90},{d:0,a:0,al:90},{d:80,a:0,al:0}],
+    lims:[[-170,170],[-190,45],[-119,165],[-350,350],[-130,130],[-350,350]],
+    init:[0,0,0,0,0,0]
+  },
+  puma:{scale:0.50,
+    name:'PUMA 560',color:'#00bcd4',
+    joints:['J1 Base','J2 Hombro','J3 Codo','J4 Muñeca1','J5 Muñeca2','J6 Muñeca3'],
+    midH:300,
+    dh:[{d:0,a:0,al:90},{d:0,a:431.8,al:0},{d:149.09,a:-20.32,al:-90},{d:433.07,a:0,al:90},{d:0,a:0,al:-90},{d:0,a:0,al:0}],
+    lims:[[-160,160],[-45,225],[-225,45],[-110,170],[-100,100],[-266,266]],
+    init:[0,45,-90,0,0,0]
+  },
+  rr:{scale:0.90,
+    name:'RR Planar',color:'#8855ff',
+    joints:['θ₁ Base','θ₂ Eslabón'],
+    midH:0,
+    dh:[{d:0,a:300,al:0},{d:0,a:300,al:0}],
+    lims:[[-180,180],[-180,180]],
+    init:[45,45]
+  }
+};
+
+let AR='kuka',CFG='up';
+let ANG={kuka:[0,0,0,0,0,0],puma:[0,45,-90,0,0,0],rr:[45,45]};
+let lastSol=null,tgtPos=null;
+let cam={rx:-0.25,ry:0.3,zoom:1,drag:false,lx:0,ly:0};
+
+// ════════ TABS ════════
+function showTab(t){
+  ['sim','mat','ik','teo'].forEach(id=>{
+    document.getElementById('page-'+id).classList.toggle('active',id===t);
+    document.getElementById('nt-'+id).classList.toggle('active',id===t);
+  });
+  if(t==='sim')requestAnimationFrame(draw);
+}
+function switchR(r){
+  AR=r;
+  ['kuka','puma','rr'].forEach(id=>{
+    const cl='rbt '+(id[0])+(id===r?' active':'');
+    document.getElementById('rb-'+id).className=cl;
+  });
+  const def={kuka:{x:500,y:0,z:600},puma:{x:350,y:0,z:400},rr:{x:400,y:0,z:0}};
+  document.getElementById('ik-x').value=def[r].x;
+  document.getElementById('ik-y').value=def[r].y;
+  document.getElementById('ik-z').value=def[r].z;
+  buildUI();updateFK();
+}
+function setCfg(c){CFG=c;document.getElementById('cfg-up').className='cfgb'+(c==='up'?' active':'');document.getElementById('cfg-dn').className='cfgb'+(c==='down'?' active':'');}
+
+// ════════ UI ════════
+function buildUI(){
+  const r=ROBOTS[AR],C=AR[0];
+  // sliders
+  document.getElementById('jsliders').innerHTML=r.dh.map((_,i)=>`
+    <div class="jslot">
+      <div class="jhead">
+        <span class="jlbl">A${i+1}<span class="jsub">${r.joints[i]||''}</span></span>
+        <span class="jval ${C}" id="jv${i}">${(ANG[AR][i]||0).toFixed(1)}°</span>
+      </div>
+      <input type="range" class="${C}" min="${r.lims[i][0]}" max="${r.lims[i][1]}" value="${ANG[AR][i]||0}" step="0.5" id="js${i}" oninput="onJ(${i},this.value)">
+      <div class="jlims"><span>${r.lims[i][0]}°</span><span>${r.lims[i][1]}°</span></div>
+    </div>`).join('');
+  // dh table
+  document.getElementById('dh-body').innerHTML=r.dh.map((p,i)=>`
+    <tr><td>${i+1}</td><td class="v">${(ANG[AR][i]||0).toFixed(1)}</td>
+    <td class="f">${p.d}</td><td class="f">${p.a}</td><td class="f">${p.al}</td></tr>`).join('');
+}
+function onJ(i,v){
+  ANG[AR][i]=parseFloat(v);
+  document.getElementById('jv'+i).textContent=parseFloat(v).toFixed(1)+'°';
+  // update dh table row
+  const rows=document.getElementById('dh-body').querySelectorAll('tr');
+  if(rows[i]){const td=rows[i].querySelector('.v');if(td)td.textContent=parseFloat(v).toFixed(1);}
+  updateFK();
+}
+function setAngles(vals){
+  vals.forEach((v,i)=>{
+    ANG[AR][i]=v;
+    const s=document.getElementById('js'+i),jv=document.getElementById('jv'+i);
+    if(s){s.value=v;jv.textContent=v.toFixed(1)+'°';}
+    const rows=document.getElementById('dh-body').querySelectorAll('tr');
+    if(rows[i]){const td=rows[i].querySelector('.v');if(td)td.textContent=v.toFixed(1);}
+  });
+}
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function warn(id,s){const e=document.getElementById(id);if(e)e.className='sw'+(s?' show':'');}
+function fd(v,d=2){if(v===undefined||isNaN(v))return'—';return v.toFixed(d)+'°';}
+
+// ════════ FK ════════
+function fkChain(){
+  const r=ROBOTS[AR];let T=eye4();
+  const frames=[{T:eye4(),pos:[0,0,0]}];
+  r.dh.forEach((p,i)=>{
+    T=mul44(T,dhM((ANG[AR][i]||0)*D2R,p.d,p.a,p.al*D2R));
+    frames.push({T:T.map(row=>[...row]),pos:[T[0][3],T[1][3],T[2][3]]});
+  });
+  return frames;
+}
+function updateFK(){
+  const frames=fkChain();
+  const last=frames[frames.length-1];
+  const [px,py,pz]=last.pos;
+  setText('st-x',px.toFixed(1)+' mm');
+  setText('st-y',py.toFixed(1)+' mm');
+  setText('st-z',pz.toFixed(1)+' mm');
+  setText('st-r',sqrt(px*px+py*py+pz*pz).toFixed(1)+' mm');
+  updateMatPage();
+  requestAnimationFrame(draw);
+}
+
+// ════════ MATRIX PAGE ════════
+function fillMx(id,M,rows=4,cols=4,hiRC=null){
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML='';el.style.gridTemplateColumns=`repeat(${cols},auto)`;
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const v=M[i][j];const sp=document.createElement('span');sp.className='mc';
+    if(hiRC&&hiRC[0]===i&&hiRC[1]===j){sp.classList.add('hi');sp.textContent=v.toFixed(4);}
+    else if(abs(v)<4e-8){sp.classList.add('z');sp.textContent='0';}
+    else if(abs(v-1)<4e-8){sp.classList.add('o');sp.textContent='1';}
+    else if(j===3&&i<3){sp.classList.add('p');sp.textContent=v.toFixed(1);}
+    else{sp.classList.add('v');sp.textContent=v.toFixed(4);}
+    el.appendChild(sp);
+  }
+}
+function updateMatPage(){
+  const r=ROBOTS[AR];const th=ANG[AR];
+  const T01=dhM(th[0]*D2R,r.dh[0].d,r.dh[0].a,r.dh[0].al*D2R);
+  const T12=dhM((th[1]||0)*D2R,r.dh[1]?r.dh[1].d:0,r.dh[1]?r.dh[1].a:0,r.dh[1]?r.dh[1].al*D2R:0);
+  const T23=r.dh[2]?dhM((th[2]||0)*D2R,r.dh[2].d,r.dh[2].a,r.dh[2].al*D2R):eye4();
+  const A1i=inv4(T01);
+  const Tdes=lastSol?lastSol.Tdes:rpyT(0,0,0,500,0,600);
+  const LHS=mul44(A1i,Tdes);
+  const RHS=r.dh[2]?mul44(T12,T23):T12;
+  setText('l-q1',fd(th[0]));setText('l-q2',fd(th[1]||0));
+  if(r.dh[2])setText('l-q3',fd(th[2]||0));
+  fillMx('mxA1',T01);fillMx('mxA2',T12);
+  if(r.dh[2])fillMx('mxA3',T23);
+  fillMx('mxA1i',A1i);fillMx('mxLHS',LHS,4,4,[2,3]);
+  // 12 equations
+  const tb=document.getElementById('eqtb');
+  if(tb){
+    let html='';
+    for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+      const isKey=i===2&&j===3;
+      html+=`<tr class="${isKey?'key':''}">
+        <td>(${i+1},${j+1})</td>
+        <td>${LHS[i][j].toFixed(4)}</td>
+        <td>${RHS[i][j].toFixed(4)}</td>
+        <td class="${isKey?'kv':''}">${isKey?'← CLAVE: S₁pₓ−C₁pᵧ=0':''}</td></tr>`;
+    }
+    tb.innerHTML=html;
+  }
+  if(lastSol&&lastSol.ok){
+    const s=lastSol;
+    setText('eq-px',s.px.toFixed(2));setText('eq-py',s.py.toFixed(2));setText('eq-q1',fd(s.th[0]));
+    warn('sw1',s.sing1);
+    setText('f-wcx',s.wcx.toFixed(1));setText('f-wcy',s.wcy.toFixed(1));setText('f-wcz',s.wcz.toFixed(1));
+    setText('f-r',s.rp.toFixed(2));setText('f-s',s.s.toFixed(2));
+    setText('f-L1',s.L1.toFixed(2));setText('f-L2',s.L2.toFixed(2));setText('f-D',s.D.toFixed(5));
+    setText('f-q3',fd(s.th[2]));setText('f-q2',fd(s.th[1]));
+    warn('sw2',abs(s.D)>1);
+    if(s.th.length>=6){
+      setText('f-q5',fd(s.th[4]));setText('f-q4',fd(s.th[3]));setText('f-q6',fd(s.th[5]));
+      warn('sw5',s.sing5);
+      if(s.R36)fillMx('mxR36',s.R36);
+    }
+    if(s.T06){
+      fillMx('mxT06',s.T06);
+      setText('f-ep',s.ep.toFixed(5)+' mm');
+    }
+    fillMx('mx00',s.Tdes);
+    // IK full page
+    const ful=document.getElementById('ik-full');
+    if(ful){const names=ROBOTS[AR].joints;ful.textContent=s.th.map((t,i)=>`${names[i]||'q'+(i+1)}: ${t.toFixed(4)}°`).join('\n')+`\n\nError posición: ${s.ep.toFixed(6)} mm`;}
+  }
+}
+
+// ════════ IK SOLVER ════════
+function doIK(){
+  const r=ROBOTS[AR];
+  const px=+document.getElementById('ik-x').value||0;
+  const py=+document.getElementById('ik-y').value||0;
+  const pz=+document.getElementById('ik-z').value||0;
+  tgtPos=[px,py,pz];
+  const Tdes=rpyT(0,0,0,px,py,pz);
+  const res=solveIK(r,px,py,pz,Tdes,CFG);
+  const msg=document.getElementById('ikmsg');
+  if(!res.ok){
+    msg.className='ikmsg err';
+    msg.textContent=`✗ Fuera de alcance\nD=${res.D.toFixed(4)} (|D|>1)\nDistancia:${res.reach.toFixed(0)}mm`;
+    lastSol=res;updateMatPage();requestAnimationFrame(draw);return;
+  }
+  msg.className='ikmsg ok';
+  const names=r.joints;
+  msg.textContent=res.th.map((t,i)=>`${names[i]||'q'+(i+1)}: ${t.toFixed(2)}°`).join('\n')+`\nErr: ${res.ep.toFixed(4)} mm`;
+  lastSol=res;setAngles(res.th);updateFK();
+}
+
+function solveIK(r,px,py,pz,Tdes,cfg){
+  const p=r.dh;
+  const d1=p[0]?p[0].d:0,a2=p[1]?p[1].a:0,a3=p[2]?p[2].a:0;
+  const d3=p[2]?p[2].d:0,d4=p[3]?p[3].d:0,d6=p[5]?p[5].d:0;
+  const th1=atan2(py,px);
+  const ax=Tdes[0][2],ay=Tdes[1][2],az=Tdes[2][2];
+  const wcx=px-d6*ax,wcy=py-d6*ay,wcz=pz-d6*az;
+  const rp=sqrt(wcx*wcx+wcy*wcy),s=wcz-d1;
+  const L1=a2,L2=sqrt(d4*d4+a3*a3);
+  const denom=2*L1*L2;
+  const D=denom>1?(rp*rp+s*s-L1*L1-L2*L2)/denom:2;
+  const reach=sqrt(rp*rp+s*s);
+  if(abs(D)>1)return{ok:false,D,wcx,wcy,wcz,rp,s,L1,L2,reach,px,py,pz,Tdes,sing1:abs(px)<5&&abs(py)<5};
+  const sgn=cfg==='up'?1:-1;
+  const th3=atan2(sgn*sqrt(1-D*D),D);
+  const th2=atan2(s,rp)-atan2(L2*sin(th3),L1+L2*cos(th3));
+  const T01=dhM(th1,d1,0,p[0].al*D2R);
+  const T12=dhM(th2,p[1]?p[1].d:0,a2,p[1]?p[1].al*D2R:0);
+  const T23=p[2]?dhM(th3,d3,a3,p[2].al*D2R):eye4();
+  const T03=mul44(mul44(T01,T12),T23);
+  const R03t=T3(T03);
+  const Rd=[[Tdes[0][0],Tdes[0][1],Tdes[0][2]],[Tdes[1][0],Tdes[1][1],Tdes[1][2]],[Tdes[2][0],Tdes[2][1],Tdes[2][2]]];
+  const R36m=mul33(R03t,Rd);
+  const s5=sqrt(R36m[0][2]**2+R36m[1][2]**2),th5=atan2(s5,R36m[2][2]);
+  const sing5=abs(sin(th5))<0.05;
+  let th4=0,th6=0;
+  if(!sing5){th4=atan2(R36m[1][2]/sin(th5),R36m[0][2]/sin(th5));th6=atan2(R36m[2][1]/sin(th5),-R36m[2][0]/sin(th5));}
+  else th6=atan2(-R36m[0][1],R36m[0][0]);
+  const T34=p[3]?dhM(th4,d4,0,p[3].al*D2R):eye4();
+  const T45=p[4]?dhM(th5,p[4].d,0,p[4].al*D2R):eye4();
+  const T56=p[5]?dhM(th6,p[5].d,0,p[5].al*D2R):eye4();
+  const T06=mul44(mul44(mul44(mul44(mul44(T01,T12),T23),T34),T45),T56);
+  const ep=sqrt((T06[0][3]-px)**2+(T06[1][3]-py)**2+(T06[2][3]-pz)**2);
+  let eR=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)eR+=(T06[i][j]-Tdes[i][j])**2;
+  const n=p.length;
+  const allTh=[th1,th2,th3,th4,th5,th6].slice(0,n).map(a=>a*R2D);
+  const R36_4=[[R36m[0][0],R36m[0][1],R36m[0][2],0],[R36m[1][0],R36m[1][1],R36m[1][2],0],[R36m[2][0],R36m[2][1],R36m[2][2],0],[0,0,0,1]];
+  return{ok:true,D,wcx,wcy,wcz,rp,s,L1,L2,reach,th:allTh,T06,R36:R36_4,
+    ep,eR:sqrt(eR),sing5,sing1:abs(px)<5&&abs(py)<5,px,py,pz,Tdes};
+}
+
+// ════════ 3D DRAW ════════
+const cv=document.getElementById('cv');
+const ctx2=cv.getContext('2d');
+
+// Project world coords → screen, with proper isometric camera
+function proj(x,y,z){
+  const W=cv.width,H=cv.height;
+  const cx=W*0.5,cy=H*0.60;
+  const sc=ROBOTS[AR].scale||0.4;
+  const zoom=sc*cam.zoom;
+  // offset: robot stands up, camera looks at its midpoint
+  const midH=ROBOTS[AR].midH||300;
+  const yy=y-midH;
+  // rotate Y
+  const x1=x*cos(cam.ry)+z*sin(cam.ry);
+  const z1=-x*sin(cam.ry)+z*cos(cam.ry);
+  // rotate X
+  const y2=yy*cos(cam.rx)-z1*sin(cam.rx);
+  const z2=yy*sin(cam.rx)+z1*cos(cam.rx);
+  return{sx:cx+x1*zoom,sy:cy-y2*zoom,depth:z2};
+}
+
+function drawArrow(ctx,ox,oy,ex,ey,col,lbl,lw=2){
+  ctx.strokeStyle=col;ctx.lineWidth=lw;
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.stroke();
+  // arrowhead
+  const ang=Math.atan2(ey-oy,ex-ox);
+  const hs=7;
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(ex,ey);
+  ctx.lineTo(ex-hs*Math.cos(ang-0.4),ey-hs*Math.sin(ang-0.4));
+  ctx.lineTo(ex-hs*Math.cos(ang+0.4),ey-hs*Math.sin(ang+0.4));
+  ctx.closePath();ctx.fill();
+  if(lbl){
+    ctx.fillStyle=col;ctx.font='bold 10px JetBrains Mono,monospace';
+    ctx.fillText(lbl,ex+3,ey-3);
+  }
+}
+
+function drawFrame(ctx,T,axLen,label,lineWidth=1.8){
+  const ox=T[0][3],oy=T[1][3],oz=T[2][3];
+  const o=proj(ox,oy,oz);
+  // X axis (red)
+  const xd=proj(ox+T[0][0]*axLen,oy+T[1][0]*axLen,oz+T[2][0]*axLen);
+  drawArrow(ctx,o.sx,o.sy,xd.sx,xd.sy,'#ff4444','X'+(label!==undefined?'_'+label:''),lineWidth);
+  // Y axis (green)
+  const yd=proj(ox+T[0][1]*axLen,oy+T[1][1]*axLen,oz+T[2][1]*axLen);
+  drawArrow(ctx,o.sx,o.sy,yd.sx,yd.sy,'#44ee44','Y'+(label!==undefined?'_'+label:''),lineWidth);
+  // Z axis (blue)
+  const zd=proj(ox+T[0][2]*axLen,oy+T[1][2]*axLen,oz+T[2][2]*axLen);
+  drawArrow(ctx,o.sx,o.sy,zd.sx,zd.sy,'#4488ff','Z'+(label!==undefined?'_'+label:''),lineWidth);
+}
+
+function draw(){
+  const wrap=document.getElementById('ca');
+  const W=wrap.offsetWidth||800,H=wrap.offsetHeight||500;
+  cv.width=W;cv.height=H;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=ctx2;
+  ctx.fillStyle='#08090e';ctx.fillRect(0,0,W,H);
+
+  const r=ROBOTS[AR];
+  const C=r.color;
+
+  // ── FLOOR GRID ──
+  const gsize=100;
+  ctx.strokeStyle='#141820';ctx.lineWidth=0.7;
+  for(let i=-7;i<=7;i++){
+    const a=proj(i*gsize,0,-700),b=proj(i*gsize,0,700);
+    ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);ctx.stroke();
+    const c=proj(-700,0,i*gsize),d=proj(700,0,i*gsize);
+    ctx.beginPath();ctx.moveTo(c.sx,c.sy);ctx.lineTo(d.sx,d.sy);ctx.stroke();
+  }
+
+  // ── BASE PLATFORM ──
+  const bp=proj(0,0,0);
+  ctx.fillStyle='#1d2028';ctx.strokeStyle='#2a2f3c';ctx.lineWidth=1;
+  ctx.beginPath();ctx.ellipse(bp.sx,bp.sy+6,55,18,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(bp.sx,bp.sy,55,18,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // base cylinder
+  ctx.fillStyle='#222730';
+  ctx.beginPath();ctx.rect(bp.sx-55,bp.sy-10,110,16);ctx.fill();
+
+  // ── WORLD FRAME ──
+  const wLen=80;
+  drawFrame(ctx,eye4(),wLen,0,2.5);
+  ctx.fillStyle='#39455a';ctx.font='9px JetBrains Mono,monospace';
+  const op=proj(0,0,0);
+  ctx.fillText('Marco 0',op.sx+6,op.sy+14);
+
+  // ── FK ──
+  const frames=fkChain();
+  const n=frames.length;
+
+  // links first (thick)
+  for(let i=0;i<n-1;i++){
+    const a=frames[i].pos,b=frames[i+1].pos;
+    const pa=proj(a[0],a[1],a[2]),pb=proj(b[0],b[1],b[2]);
+    const lw=Math.max(3,16-i*2.2);
+    // shadow
+    ctx.strokeStyle='#00000040';ctx.lineWidth=lw+4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(pa.sx+2,pa.sy+2);ctx.lineTo(pb.sx+2,pb.sy+2);ctx.stroke();
+    // link
+    const g=ctx.createLinearGradient(pa.sx,pa.sy,pb.sx,pb.sy);
+    g.addColorStop(0,C+'bb');g.addColorStop(0.5,C+'ff');g.addColorStop(1,C+'cc');
+    ctx.strokeStyle=g;ctx.lineWidth=lw;
+    ctx.beginPath();ctx.moveTo(pa.sx,pa.sy);ctx.lineTo(pb.sx,pb.sy);ctx.stroke();
+    // DH labels midpoint
+    const mx=(pa.sx+pb.sx)/2+10,my=(pa.sy+pb.sy)/2;
+    const dh=r.dh[i];
+    if(abs(dh.a)>5){ctx.fillStyle='#f0a030';ctx.font='bold 9px JetBrains Mono,monospace';ctx.fillText(`a${i+1}=${dh.a}mm`,mx,my-8);}
+    if(abs(dh.d)>5){ctx.fillStyle='#22cce2';ctx.font='bold 9px JetBrains Mono,monospace';ctx.fillText(`d${i+1}=${dh.d}mm`,mx,my+6);}
+    if(abs(dh.al)>0.5){ctx.fillStyle='#aa77ff';ctx.font='9px JetBrains Mono,monospace';ctx.fillText(`α${i+1}=${dh.al}°`,mx,my+18);}
+    // joint frame label
+    ctx.fillStyle='#39455a';ctx.font='8px JetBrains Mono,monospace';
+    ctx.fillText(`Marco ${i}→${i+1}`,mx,my+30);
+  }
+
+  // ── JOINT FRAMES (axes + spheres) ──
+  for(let i=0;i<n;i++){
+    const T=frames[i].T;
+    const [px,py,pz]=frames[i].pos;
+    const po=proj(px,py,pz);
+    const axL=i===0?70:45;
+    drawFrame(ctx,T,axL,i,1.5);
+    // joint sphere
+    const rad=i===0?12:9-Math.min(i,4);
+    ctx.fillStyle=C+'cc';ctx.beginPath();ctx.arc(po.sx,po.sy,rad,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#08090e';ctx.beginPath();ctx.arc(po.sx,po.sy,rad-3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=C;ctx.beginPath();ctx.arc(po.sx,po.sy,2,0,Math.PI*2);ctx.fill();
+    // Z axis label like screenshot
+    ctx.fillStyle='#4488ff';ctx.font='bold 9px JetBrains Mono,monospace';
+    ctx.fillText(`Z${i}`,po.sx-16,po.sy-rad-3);
+    // joint angle
+    if(i<ANG[AR].length){
+      ctx.fillStyle=C;ctx.font='bold 9px JetBrains Mono,monospace';
+      ctx.fillText(`a${i+1}=${(ANG[AR][i]||0).toFixed(1)}°`,po.sx+rad+3,po.sy+4);
+    }
+  }
+
+  // ── TCP ──
+  const tcp=frames[n-1];
+  const [tpx,tpy,tpz]=tcp.pos;
+  const tpo=proj(tpx,tpy,tpz);
+  // glow
+  const grd=ctx.createRadialGradient(tpo.sx,tpo.sy,0,tpo.sx,tpo.sy,22);
+  grd.addColorStop(0,'#22cc6640');grd.addColorStop(1,'#22cc6600');
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(tpo.sx,tpo.sy,22,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#28cc6a';ctx.beginPath();ctx.arc(tpo.sx,tpo.sy,8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#08090e';ctx.beginPath();ctx.arc(tpo.sx,tpo.sy,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#28cc6a';ctx.font='bold 10px JetBrains Mono,monospace';
+  ctx.fillText(`X: ${tpx.toFixed(1)} mm`,tpo.sx+12,tpo.sy-10);
+  ctx.fillText(`Y: ${tpy.toFixed(1)} mm`,tpo.sx+12,tpo.sy+3);
+  ctx.fillText(`Z: ${tpz.toFixed(1)} mm`,tpo.sx+12,tpo.sy+16);
+
+  // ── WRIST CENTER ──
+  if(lastSol&&lastSol.ok){
+    const wp=proj(lastSol.wcx,lastSol.wcy,lastSol.wcz);
+    ctx.strokeStyle='#f0a030';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.arc(wp.sx,wp.sy,6,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#f0a030';ctx.font='bold 9px JetBrains Mono,monospace';ctx.fillText('WC',wp.sx+8,wp.sy+3);
+  }
+
+  // ── IK TARGET ──
+  if(tgtPos){
+    const tp=proj(tgtPos[0],tgtPos[1],tgtPos[2]);
+    const o2=proj(0,0,0);
+    ctx.strokeStyle='#9966ff55';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(o2.sx,o2.sy);ctx.lineTo(tp.sx,tp.sy);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#9966ff';ctx.lineWidth=2;
+    const s=10;
+    ctx.beginPath();ctx.moveTo(tp.sx-s,tp.sy);ctx.lineTo(tp.sx+s,tp.sy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tp.sx,tp.sy-s);ctx.lineTo(tp.sx,tp.sy+s);ctx.stroke();
+    ctx.beginPath();ctx.arc(tp.sx,tp.sy,s*0.7,0,Math.PI*2);ctx.stroke();
+  }
+
+  // ── INFO BOX ──
+  ctx.fillStyle='#0d1017dd';ctx.strokeStyle='#222530';ctx.lineWidth=0.5;
+  rrect(ctx,10,10,210,80,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#3a4558';ctx.font='10px JetBrains Mono,monospace';ctx.fillText(r.name,18,28);
+  ctx.fillStyle='#5c6b80';
+  ctx.fillText(`X:${tpx.toFixed(0)} Y:${tpy.toFixed(0)} Z:${tpz.toFixed(0)}`,18,44);
+  ctx.fillText('|r|='+sqrt(tpx*tpx+tpy*tpy+tpz*tpz).toFixed(0)+'mm',18,58);
+  ctx.fillStyle='#9966ff44';ctx.font='9px JetBrains Mono,monospace';
+  ctx.fillText('Arrastra: rotar  ·  Rueda: zoom',18,90);
+
+  // scale bar
+  const sc2=ROBOTS[AR].scale*cam.zoom;
+  const sbu=200,sbl=sbu*sc2;
+  if(sbl>20&&sbl<W*0.4){
+    const sbx=W-sbl-18,sby=H-18;
+    ctx.strokeStyle='#3a4558';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(sbx,sby);ctx.lineTo(sbx+sbl,sby);ctx.stroke();
+    [[sbx,sby-3,sbx,sby+3],[sbx+sbl,sby-3,sbx+sbl,sby+3]].forEach(([x1,y1,x2,y2])=>{
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    });
+    ctx.fillStyle='#3a4558';ctx.font='9px JetBrains Mono,monospace';
+    ctx.textAlign='center';ctx.fillText(sbu+'mm',sbx+sbl/2,sby-6);ctx.textAlign='left';
+  }
+}
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+
+// ── MOUSE/TOUCH ──
+cv.addEventListener('mousedown',e=>{cam.drag=true;cam.lx=e.clientX;cam.ly=e.clientY;});
+window.addEventListener('mousemove',e=>{if(!cam.drag)return;cam.ry+=(e.clientX-cam.lx)*0.007;cam.rx+=(e.clientY-cam.ly)*0.007;cam.lx=e.clientX;cam.ly=e.clientY;requestAnimationFrame(draw);});
+window.addEventListener('mouseup',()=>cam.drag=false);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom*=e.deltaY>0?.92:1.08;cam.zoom=Math.max(.15,Math.min(6,cam.zoom));requestAnimationFrame(draw);},{passive:false});
+cv.addEventListener('touchstart',e=>{if(e.touches.length===1){cam.drag=true;cam.lx=e.touches[0].clientX;cam.ly=e.touches[0].clientY;}});
+window.addEventListener('touchmove',e=>{if(e.touches.length===1&&cam.drag){e.preventDefault();cam.ry+=(e.touches[0].clientX-cam.lx)*.009;cam.rx+=(e.touches[0].clientY-cam.ly)*.009;cam.lx=e.touches[0].clientX;cam.ly=e.touches[0].clientY;requestAnimationFrame(draw);}},{passive:false});
+window.addEventListener('touchend',()=>cam.drag=false);
+
+// ── RESIZE ──
+new ResizeObserver(()=>requestAnimationFrame(draw)).observe(document.getElementById('ca'));
+
+// ── INIT ──
+window.addEventListener('load',()=>{
+  buildUI();
+  ANG.kuka=[...ROBOTS.kuka.init];
+  ANG.puma=[...ROBOTS.puma.init];
+  ANG.rr=[...ROBOTS.rr.init];
+  setTimeout(()=>{buildUI();updateFK();},60);
+});
+</script>
+</body>
+</html>
